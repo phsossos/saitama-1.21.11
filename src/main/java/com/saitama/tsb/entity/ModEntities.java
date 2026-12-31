@@ -1,30 +1,24 @@
 package com.saitama.tsb.entity;
 
 import com.saitama.tsb.SaitamaTSB;
-import net.fabricmc.fabric.api.object.builder.v1.entity.FabricDefaultAttributeRegistry;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.entity.EntityType;
 import net.minecraft.world.entity.MobCategory;
+import net.minecraftforge.event.entity.EntityAttributeCreationEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class ModEntities {
-    public static final ResourceLocation LAM_TRIEU_ID = SaitamaTSB.id("lam_trieu");
-    public static final EntityType<TideEntity> LAM_TRIEU = Registry.register(
-            BuiltInRegistries.ENTITY_TYPE,
-            LAM_TRIEU_ID,
-            EntityType.Builder.of(TideEntity::new, MobCategory.MONSTER)
-                    .sized(0.6f, 1.95f)
-                    .clientTrackingRange(10)
-                    .fireImmune()
-                    .build(ResourceKey.create(Registries.ENTITY_TYPE, LAM_TRIEU_ID))
-    );
+    private static final DeferredRegister<EntityType<?>> ENTITIES =
+            DeferredRegister.create(ForgeRegistries.ENTITY_TYPES, SaitamaTSB.MOD_ID);
 
-    public static void register() {
-        FabricDefaultAttributeRegistry.register(LAM_TRIEU, TideEntity.attributes().build());
+    public static final RegistryObject<EntityType<TideEntity>> LAM_TRIEU = ENTITIES.register("lam_trieu",
+            () -> EntityType.Builder.of(TideEntity::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10).fireImmune().build("lam_trieu"));
+
+    public static void register(IEventBus modBus) {
+        ENTITIES.register(modBus);
+        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(LAM_TRIEU.get(), TideEntity.attributes().build()));
     }
-
-    private ModEntities() {}
 }

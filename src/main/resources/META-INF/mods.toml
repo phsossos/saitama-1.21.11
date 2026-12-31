@@ -1,0 +1,24 @@
+modLoader="javafml"
+loaderVersion="[47,)"
+license="MIT"
+
+[[mods]]
+modId="saitama_tsb"
+version="${version}"
+displayName="Saitama The Strongest Battlegrounds"
+authors="Saitama TSB"
+description='''Saitama powers: skills, Serious Mode, Time Changer, terrain destruction.'''
+
+[[dependencies.saitama_tsb]]
+modId="forge"
+mandatory=true
+versionRange="[47,)"
+ordering="NONE"
+side="BOTH"
+
+[[dependencies.saitama_tsb]]
+modId="minecraft"
+mandatory=true
+versionRange="[1.20.1,1.20.2)"
+ordering="NONE"
+side="BOTH"

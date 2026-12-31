@@ -1,57 +1,43 @@
 package com.saitama.tsb.item;
 
 import com.saitama.tsb.SaitamaTSB;
-import com.saitama.tsb.entity.ModEntities;
-import net.fabricmc.fabric.api.itemgroup.v1.ItemGroupEvents;
-import net.minecraft.core.Registry;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.core.registries.Registries;
-import net.minecraft.resources.ResourceKey;
-import net.minecraft.resources.ResourceLocation;
 import net.minecraft.world.item.CreativeModeTabs;
 import net.minecraft.world.item.Item;
-import net.minecraft.world.item.SpawnEggItem;
-
-import java.util.List;
-import java.util.stream.Stream;
+import net.minecraftforge.event.BuildCreativeModeTabContentsEvent;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 
 public final class ModItems {
-    public static final Item TRASH_CAN = register("saitama_trash_can",
-            new SaitamaTrashCanItem(properties("saitama_trash_can").stacksTo(1)));
-    public static final Item SERUM = register("saitama_serum",
-            new SaitamaSerumItem(properties("saitama_serum").stacksTo(16)));
-    public static final Item KJ_SERUM = register("kj_serum",
-            new SaitamaSerumItem(properties("kj_serum").stacksTo(16), SaitamaSerumItem.Power.KJ));
-    public static final Item TIDE_SERUM = register("tide_serum",
-            new SaitamaSerumItem(properties("tide_serum").stacksTo(16), SaitamaSerumItem.Power.TIDE));
+    private static final DeferredRegister<Item> ITEMS = DeferredRegister.create(ForgeRegistries.ITEMS, SaitamaTSB.MOD_ID);
 
-    /** Models for the Five Seasons giant fists (not obtainable by normal gameplay). */
-    public static final List<Item> FISTS = Stream.of("spring", "summer", "autumn", "winter", "fifth")
-            .map(name -> register("fist_" + name, new Item(properties("fist_" + name))))
-            .toList();
+    public static final RegistryObject<Item> TRASH_CAN = ITEMS.register("saitama_trash_can",
+            () -> new SaitamaTrashCanItem(new Item.Properties().stacksTo(1)));
+    public static final RegistryObject<Item> SERUM = ITEMS.register("saitama_serum",
+            () -> new SaitamaSerumItem(new Item.Properties().stacksTo(16)));
 
-    public static final Item TIDE_EGG = register("lam_trieu_spawn_egg",
-            new SpawnEggItem(ModEntities.LAM_TRIEU, 0x18948E, 0xFF7662,
-                    properties("lam_trieu_spawn_egg")));
+    public static final RegistryObject<Item> KJ_SERUM = ITEMS.register("kj_serum",
+            () -> new SaitamaSerumItem(new Item.Properties().stacksTo(16), SaitamaSerumItem.Power.KJ));
 
-    private static Item.Properties properties(String path) {
-        ResourceLocation id = SaitamaTSB.id(path);
-        return new Item.Properties().setId(ResourceKey.create(Registries.ITEM, id));
-    }
+    public static final RegistryObject<Item> TIDE_SERUM = ITEMS.register("tide_serum",
+            () -> new SaitamaSerumItem(new Item.Properties().stacksTo(16), SaitamaSerumItem.Power.TIDE));
 
-    private static Item register(String path, Item item) {
-        return Registry.register(BuiltInRegistries.ITEM, SaitamaTSB.id(path), item);
-    }
+    /** Models for the Five Seasons giant fists (not obtainable). Order matches GiantFistManager.Season. */
+    public static final java.util.List<RegistryObject<Item>> FISTS =
+            java.util.stream.Stream.of("spring", "summer", "autumn", "winter", "fifth")
+                    .map(n -> ITEMS.register("fist_" + n, () -> new Item(new Item.Properties()))).toList();
 
-    public static void register() {
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.SPAWN_EGGS).register(entries -> entries.accept(TIDE_EGG));
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.TOOLS_AND_UTILITIES).register(entries -> entries.accept(TRASH_CAN));
-        ItemGroupEvents.modifyEntriesEvent(CreativeModeTabs.FOOD_AND_DRINKS).register(entries -> {
-            entries.accept(SERUM);
-            entries.accept(KJ_SERUM);
-            entries.accept(TIDE_SERUM);
+    public static final RegistryObject<Item> TIDE_EGG = ITEMS.register("lam_trieu_spawn_egg",
+            () -> new net.minecraftforge.common.ForgeSpawnEggItem(com.saitama.tsb.entity.ModEntities.LAM_TRIEU,
+                    0x18948E, 0xFF7662, new Item.Properties()));
+
+    public static void register(IEventBus modBus) {
+        ITEMS.register(modBus);
+        modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
+            if (e.getTabKey() == CreativeModeTabs.SPAWN_EGGS) e.accept(TIDE_EGG);
+            if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) e.accept(TRASH_CAN);
+            if (e.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) { e.accept(SERUM); e.accept(KJ_SERUM); e.accept(TIDE_SERUM); }
         });
     }
-
-    private ModItems() {}
 }

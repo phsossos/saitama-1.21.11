@@ -211,7 +211,7 @@ public final class TideAbilities {
         ServerLevel w = p.serverLevel();
         KnockbackManager.root(p, 40);
         TaskScheduler.repeat(p, 2, 1, 18, i -> {
-            SaitamaParticleManager.gather(w, p.position().add(0, 1.0, 0), 2.4 - i * 0.08, 7, ModParticles.FOAM);
+            SaitamaParticleManager.gather(w, p.position().add(0, 1.0, 0), 2.4 - i * 0.08, 7, ModParticles.FOAM.get());
             if (i % 5 == 0) TideFx.ripple(w, p.position(), 1.5 + i * 0.1);
             if (i % 6 == 0) SaitamaParticleManager.sound(w, p.position(), SoundEvents.CONDUIT_AMBIENT_SHORT, 2.5f, 0.6f + i * 0.04f);
         });

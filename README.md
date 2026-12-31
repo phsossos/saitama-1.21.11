@@ -1,34 +1,19 @@
-# Saitama — The Strongest Battlegrounds (Fabric 1.21.11)
+> **1.6.0:** see KJ-1.6.0-REPORT.md (build status, KJ controls, config, limitations).
 
-**Source port from Minecraft 1.20.1 / Forge 47.3.0 to Minecraft 1.21.11 / Fabric.** The `1.17.0` label in the original archive was the mod release version, not the Minecraft version.
+# Saitama — The Strongest Battlegrounds (Forge 1.20.1) — v1.5.0
 
-> **Port status: source conversion in progress; not compiled or tested in Minecraft.** This archive is a development source project, not an installable `.jar`. See [`PORTING_STATUS_VI.md`](PORTING_STATUS_VI.md) for converted areas and known gaps.
+Port of the Fabric 1.21.1 project. Forge 47.3.0 · Java 17 · official Mojang mappings · ForgeGradle 6 + MixinGradle.
+**Not yet compiled or tested in game.**
 
-## Build environment
+## Build (Windows)
+1. Install JDK 17 and Gradle 8.x.
+2. Run `setup-wrapper.bat` once, then `gradlew.bat build` (the first build downloads and decompiles Minecraft).
+3. Output: `build/libs/saitama_tsb-forge-1.20.1-1.5.0.jar`
 
-- Minecraft: **1.21.11**
-- Fabric Loader: **0.20.1** (metadata accepts 0.18.1 or newer)
-- Fabric API: **0.141.7+1.21.11**
-- Fabric Loom: **1.14**
-- Java: **21**
-- Gradle: **9.2.1**
+Dev test: `gradlew.bat runClient`.
 
-The uploaded source archive did not contain `gradle-wrapper.jar`, and this environment had no Gradle executable or access to the dependency repositories. To prepare a wrapper on Windows, install Gradle 9.2.1 and run `setup-wrapper.bat` once, then run `gradlew.bat build`. The intended output path is `build/libs/saitama-tsb-fabric-1.17.0.jar`; it has **not** been produced or verified here.
-
-## Install target
-
-This port targets **Fabric 1.21.11 only**. Do not put its source ZIP in `mods/`; first complete a successful build and use the resulting JAR. It is not compatible with Forge.
-
-## Porting notes
-
-- Main/client entrypoints, registries, networking, event hooks, config paths, particle registration, HUD registration and the Lam Trieu entity renderer have been moved to Fabric APIs.
-- Rendering for the player-specific Lam Trieu skin/layer is retained under `porting-reference/legacy-rendering/` as source reference and is not active. This needs a separate 1.21.11 render-state implementation.
-- Serum crafting recipes now use the 1.21.11 singular `recipe` data directory. Their potion ingredient currently accepts any potion; the old Forge partial-NBT check for a water bottle is not reproduced by the vanilla ingredient conversion.
-- Forge-specific claim/protection event integrations are not carried over. Fabric does not provide a one-to-one Forge `BreakEvent`; third-party protection compatibility needs separate integrations.
-
----
-
-## Historical gameplay notes
+## Install
+Minecraft 1.20.1 + Forge 47.3.0 or newer 47.x. Put the jar in `mods/` on client and server. Fabric API is not needed.
 
 ## Play
 - Craft the **Saitama Serum** (1 Diamond Block + 1 Water Bottle, shapeless) and drink it, or `/saitama enable`.
@@ -149,3 +134,9 @@ Unlimited Flex Works băng-rôn và chữ vàng · 20 Series quay số. Lam Tri�
   bán kính 19 block (`client/DomainRenderer.java`, chỉ là hình vẽ, không đặt hay phá block).
 - Mọi skill hất hoặc tóm giờ tác dụng lên mọi mob, kể cả boss Lam Triều (cả hai dạng) và mob to. Đòn nặng và cú tóm
   làm boss bỏ chiêu đang ra. Boss vẫn đứng yên trong cảnh chuyển dạng và không bị hất bởi đúng đòn nó vừa phản.
+
+## 1.18.0 — Level tối đa 10000 (chưa build, chưa chạy thử)
+- Config cũ đang để 1000 được tự nâng lên 10000. Tổng XP từ 1 đến 10000 khoảng 1,75 tỷ;
+  operator (bật cheats) có thể dùng `/saitama xp add 2000000000`.
+- Ở Lv.10000 sát thương gấp khoảng 201 lần Lv.1. Máu dừng ở 1024 vì giới hạn thuộc tính của Minecraft (chạm mức này khoảng Lv.1117).
+  Tốc độ chạy dừng tăng ở Lv.300, độ cao nhảy ở Lv.1000.

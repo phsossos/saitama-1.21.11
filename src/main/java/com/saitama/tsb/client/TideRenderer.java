@@ -1,47 +1,31 @@
 package com.saitama.tsb.client;
 
-import com.saitama.tsb.SaitamaTSB;
+import com.mojang.blaze3d.vertex.PoseStack;
 import com.saitama.tsb.entity.TideEntity;
-import net.minecraft.client.model.HumanoidModel;
+import net.minecraft.client.model.PlayerModel;
 import net.minecraft.client.model.geom.ModelLayers;
+import net.minecraft.client.renderer.MultiBufferSource;
 import net.minecraft.client.renderer.entity.EntityRendererProvider;
 import net.minecraft.client.renderer.entity.HumanoidMobRenderer;
 import net.minecraft.core.BlockPos;
 import net.minecraft.resources.ResourceLocation;
 
-/**
- * 1.21.11 entity renderer. Minecraft now renders from immutable-per-frame render states;
- * the old 1.20 entity-based render override was intentionally removed.
- */
-public final class TideRenderer extends HumanoidMobRenderer<TideEntity, TideRenderState,
-        HumanoidModel<TideRenderState>> {
-    private static final ResourceLocation CALM_TEXTURE =
-            SaitamaTSB.id("textures/entity/lam_trieu.png");
-    private static final ResourceLocation SPRINGTIDE_TEXTURE =
-            SaitamaTSB.id("textures/entity/lam_trieu_springtide.png");
-
-    public TideRenderer(EntityRendererProvider.Context context) {
-        super(context, new HumanoidModel<>(context.bakeLayer(ModelLayers.PLAYER)), 0.5f);
+/** Boss renderer: player-shaped model, Lam Trieu's skins and parts, the mod's body animations. */
+public class TideRenderer extends HumanoidMobRenderer<TideEntity, PlayerModel<TideEntity>> {
+    public TideRenderer(EntityRendererProvider.Context ctx) {
+        super(ctx, new PlayerModel<>(ctx.bakeLayer(ModelLayers.PLAYER), false), 0.5f);
+        addLayer(new TideLayer<TideEntity>(this, ctx.bakeLayer(TideLayer.PARTS), TideEntity::wildLook));
     }
 
-    @Override
-    public TideRenderState createRenderState() {
-        return new TideRenderState();
+    @Override public ResourceLocation getTextureLocation(TideEntity e) { return e.wildLook() ? TideLayer.SKIN_WILD : TideLayer.SKIN; }
+
+    @Override protected int getBlockLightLevel(TideEntity e, BlockPos pos) {
+        return e.wildLook() ? 12 : super.getBlockLightLevel(e, pos);
     }
 
-    @Override
-    public void extractRenderState(TideEntity entity, TideRenderState state, float partialTick) {
-        super.extractRenderState(entity, state, partialTick);
-        state.springtide = entity.wildLook();
-    }
-
-    @Override
-    public ResourceLocation getTextureLocation(TideRenderState state) {
-        return state.springtide ? SPRINGTIDE_TEXTURE : CALM_TEXTURE;
-    }
-
-    @Override
-    protected int getBlockLightLevel(TideEntity entity, BlockPos pos) {
-        return entity.wildLook() ? 12 : super.getBlockLightLevel(entity, pos);
+    @Override public void render(TideEntity e, float yaw, float partial, PoseStack pose, MultiBufferSource buffers, int light) {
+        boolean pushed = SaitamaAnimations.transformBody(pose, e, partial);
+        super.render(e, yaw, partial, pose, buffers, light);
+        if (pushed) pose.popPose();
     }
 }

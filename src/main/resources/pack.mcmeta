@@ -1,7 +1,3 @@
 {
-  "pack": {
-    "description": "Saitama TSB resources",
-    "min_format": 75,
-    "max_format": 75
-  }
+  "pack": { "description": "Saitama TSB", "pack_format": 15 }
 }

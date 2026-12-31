@@ -25,35 +25,35 @@ public final class TideFx {
     private static Vec3 unit(Vec3 v) { return v.lengthSqr() < 1e-6 ? new Vec3(0, 0, 1) : v.normalize(); }
 
     public static void ripple(ServerLevel w, Vec3 at, double radius) {
-        shape(w, ModParticles.RIPPLE, at.add(0, 0.07, 0), 0, radius, 0);
+        shape(w, ModParticles.RIPPLE.get(), at.add(0, 0.07, 0), 0, radius, 0);
     }
 
     public static void halo(ServerLevel w, Vec3 at, Vec3 normal, double radius) {
         Vec3 n = unit(normal).scale(radius);
-        shape(w, ModParticles.HALO, at, n.x, n.y, n.z);
+        shape(w, ModParticles.HALO.get(), at, n.x, n.y, n.z);
     }
 
     /** A crest that rolls along the ground in the given heading. */
     public static void wave(ServerLevel w, Vec3 at, Vec3 heading, double height) {
         Vec3 f = unit(new Vec3(heading.x, 0, heading.z));
-        shape(w, ModParticles.WAVE, at, f.x, height, f.z);
+        shape(w, ModParticles.WAVE.get(), at, f.x, height, f.z);
     }
 
     public static void crescent(ServerLevel w, Vec3 at, double size, double roll) {
-        shape(w, ModParticles.CRESCENT, at, size, roll, 0);
+        shape(w, ModParticles.CRESCENT.get(), at, size, roll, 0);
     }
 
     public static void streak(ServerLevel w, Vec3 from, Vec3 to) {
         Vec3 seg = to.subtract(from);
-        if (seg.lengthSqr() > 0.01) shape(w, ModParticles.STREAK, from.add(seg.scale(0.5)), seg.x, seg.y, seg.z);
+        if (seg.lengthSqr() > 0.01) shape(w, ModParticles.STREAK.get(), from.add(seg.scale(0.5)), seg.x, seg.y, seg.z);
     }
 
     public static void splash(ServerLevel w, Vec3 at, int n, double spread, double speed) {
-        SaitamaParticleManager.burst(w, ModParticles.SPLASH, at, n, spread, spread * 0.6, spread, speed);
+        SaitamaParticleManager.burst(w, ModParticles.SPLASH.get(), at, n, spread, spread * 0.6, spread, speed);
     }
 
     public static void foam(ServerLevel w, Vec3 at, int n, double spread) {
-        SaitamaParticleManager.burst(w, ModParticles.FOAM, at, n, spread, spread * 0.5, spread, 0.04);
+        SaitamaParticleManager.burst(w, ModParticles.FOAM.get(), at, n, spread, spread * 0.5, spread, 0.04);
     }
 
     /** Droplets thrown the way the blow travels. */
@@ -62,7 +62,7 @@ public final class TideFx {
         Vec3 d = unit(dir);
         var r = w.getRandom();
         for (int i = 0; i < q(n); i++)
-            shape(w, ModParticles.SPLASH, at,
+            shape(w, ModParticles.SPLASH.get(), at,
                     (d.x + r.nextGaussian() * 0.35) * speed, (d.y + r.nextGaussian() * 0.35) * speed,
                     (d.z + r.nextGaussian() * 0.35) * speed);
     }
@@ -96,7 +96,7 @@ public final class TideFx {
             double a = Math.PI * 2 * i / n;
             Vec3 p = at.add(Math.cos(a) * r * 0.6, 0.15, Math.sin(a) * r * 0.6);
             if (!ground.isAir()) SaitamaParticleManager.blockBurst(w, p, ground, 4, 0.25);
-            shape(w, ModParticles.SPLASH, p, Math.cos(a) * 0.25, 0.45, Math.sin(a) * 0.25);
+            shape(w, ModParticles.SPLASH.get(), p, Math.cos(a) * 0.25, 0.45, Math.sin(a) * 0.25);
             if (i % 3 == 0) foam(w, p, 2, 0.4);
         }
         KjCombat.fakeCrater(w, at, Math.min(5, r * 0.5));
@@ -141,7 +141,7 @@ public final class TideFx {
             if (y > -1 + 2 * closed) continue;
             Vec3 p = centre.add(Math.cos(a) * h * radius, y * radius, Math.sin(a) * h * radius);
             if (i % 4 == 0) foam(w, p, 1, 0.05);
-            else shape(w, ModParticles.SPLASH, p, -Math.sin(a) * 0.14, 0.02, Math.cos(a) * 0.14);
+            else shape(w, ModParticles.SPLASH.get(), p, -Math.sin(a) * 0.14, 0.02, Math.cos(a) * 0.14);
         }
     }
 }

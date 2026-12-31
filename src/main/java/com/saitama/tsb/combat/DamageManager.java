@@ -15,7 +15,7 @@ public final class DamageManager {
         boolean ok;
         AwakeningManager.ownHit = true;
         try {
-            ok = target.hurtServer(p.serverLevel(), p.serverLevel().damageSources().playerAttack(p), dmg);
+            ok = target.hurt(p.serverLevel().damageSources().playerAttack(p), dmg);
         } finally {
             AwakeningManager.ownHit = false;
         }

@@ -1,26 +1,25 @@
 package com.saitama.tsb.particle;
 
 import com.saitama.tsb.SaitamaTSB;
-import net.minecraft.core.Registry;
+import net.minecraft.core.particles.ParticleType;
 import net.minecraft.core.particles.SimpleParticleType;
-import net.minecraft.core.registries.BuiltInRegistries;
-import net.minecraft.resources.ResourceLocation;
+import net.minecraftforge.eventbus.api.IEventBus;
+import net.minecraftforge.registries.DeferredRegister;
+import net.minecraftforge.registries.ForgeRegistries;
+import net.minecraftforge.registries.RegistryObject;
 
-/** Registered water particles with sprites under assets/saitama_tsb/textures/particle/. */
+/** Water particles with their own sprites (textures/particle/tide_*.png). */
 public final class ModParticles {
-    public static final SimpleParticleType SPLASH = register("tide_splash");
-    public static final SimpleParticleType FOAM = register("tide_foam");
-    public static final SimpleParticleType CRESCENT = register("tide_crescent");
-    public static final SimpleParticleType RIPPLE = register("tide_ripple");
-    public static final SimpleParticleType HALO = register("tide_halo");
-    public static final SimpleParticleType WAVE = register("tide_wave");
-    public static final SimpleParticleType STREAK = register("tide_streak");
+    private static final DeferredRegister<ParticleType<?>> TYPES =
+            DeferredRegister.create(ForgeRegistries.PARTICLE_TYPES, SaitamaTSB.MOD_ID);
 
-    private static SimpleParticleType register(String path) {
-        ResourceLocation id = SaitamaTSB.id(path);
-        return Registry.register(BuiltInRegistries.PARTICLE_TYPE, id, new SimpleParticleType(false));
+    public static final RegistryObject<SimpleParticleType> SPLASH = type("tide_splash"), FOAM = type("tide_foam"),
+            CRESCENT = type("tide_crescent"), RIPPLE = type("tide_ripple"), HALO = type("tide_halo"),
+            WAVE = type("tide_wave"), STREAK = type("tide_streak");
+
+    private static RegistryObject<SimpleParticleType> type(String name) {
+        return TYPES.register(name, () -> new SimpleParticleType(false));
     }
 
-    public static void register() { /* static fields perform registration */ }
-    private ModParticles() {}
+    public static void register(IEventBus modBus) { TYPES.register(modBus); }
 }

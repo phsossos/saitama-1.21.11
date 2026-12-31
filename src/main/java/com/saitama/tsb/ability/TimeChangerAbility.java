@@ -126,7 +126,7 @@ public class TimeChangerAbility implements Ability {
         e.invulnerableTime = 0;
         AwakeningManager.ownHit = true;
         try {
-            e.hurtServer(p.serverLevel(), source, amount);
+            e.hurt(source, amount);
         } finally {
             AwakeningManager.ownHit = false;
         }

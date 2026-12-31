@@ -5,9 +5,6 @@ import com.saitama.tsb.particle.SaitamaParticleManager;
 import net.minecraft.core.particles.DustParticleOptions;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.util.ProblemReporter;
-import net.minecraft.world.level.storage.TagValueInput;
-import net.minecraft.world.level.storage.TagValueOutput;
 import net.minecraft.nbt.FloatTag;
 import net.minecraft.nbt.ListTag;
 import net.minecraft.server.level.ServerLevel;
@@ -54,10 +51,8 @@ public final class GiantFistManager {
         f.rot = new Quaternionf().rotateY(yaw).rotateX(0.30f);      // leans as it comes over the caster's shoulder
         f.from = new Vector3f((float) -casterDir.x * 12f, 30f, (float) -casterDir.z * 12f);
 
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, w.registryAccess());
-        e.saveWithoutId(output);
-        CompoundTag tag = output.buildResult();
-        tag.put("item", new ItemStack(ModItems.FISTS.get(season.ordinal())).save(w.registryAccess()));
+        CompoundTag tag = e.saveWithoutId(new CompoundTag());
+        tag.put("item", new ItemStack(ModItems.FISTS.get(season.ordinal()).get()).save(new CompoundTag()));
         tag.putString("item_display", "none");
         CompoundTag bright = new CompoundTag();
         bright.putInt("sky", 15);
@@ -67,7 +62,7 @@ public final class GiantFistManager {
         tag.putInt("glow_color_override", season.glow);
         tag.putBoolean("Glowing", true);                             // coloured anime outline
         tag.put("transformation", transform(f, f.from, 0.1f));
-        e.load(TagValueInput.create(ProblemReporter.DISCARDING, w.registryAccess(), tag));
+        e.load(tag);
         e.moveTo(ground.x, ground.y, ground.z, 0, 0);
         e.addTag(TAG);
         w.addFreshEntity(e);
@@ -104,13 +99,11 @@ public final class GiantFistManager {
     }
 
     private static void animate(Fist f, Vector3f offset, float size, int duration) {
-        TagValueOutput output = TagValueOutput.createWithContext(ProblemReporter.DISCARDING, f.level.registryAccess());
-        f.entity.saveWithoutId(output);
-        CompoundTag tag = output.buildResult();
+        CompoundTag tag = f.entity.saveWithoutId(new CompoundTag());
         tag.putInt("interpolation_duration", duration);
         tag.putInt("start_interpolation", 0);
         tag.put("transformation", transform(f, offset, size));
-        f.entity.load(TagValueInput.create(ProblemReporter.DISCARDING, f.level.registryAccess(), tag));
+        f.entity.load(tag);
     }
 
     private static ListTag floats(float... v) {

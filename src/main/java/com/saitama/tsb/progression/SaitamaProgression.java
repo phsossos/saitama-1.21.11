@@ -9,7 +9,7 @@ import com.saitama.tsb.config.SaitamaConfig;
 import com.saitama.tsb.network.EffectPackets;
 import com.saitama.tsb.particle.SaitamaParticleManager;
 import com.saitama.tsb.sound.ModSounds;
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraftforge.fml.loading.FMLPaths;
 import net.minecraft.world.entity.ai.attributes.AttributeInstance;
 import net.minecraft.world.entity.ai.attributes.AttributeModifier;
 import net.minecraft.world.entity.ai.attributes.Attributes;
@@ -53,7 +53,7 @@ public final class SaitamaProgression {
 
     public static void load() {
         if (loaded) return;
-        saveFile = FabricLoader.getInstance().getConfigDir().resolve("saitama_progression.json");
+        saveFile = FMLPaths.CONFIGDIR.get().resolve("saitama_progression.json");
         try {
             if (Files.exists(saveFile)) {
                 Map<String, Progress> parsed = GSON.fromJson(Files.readString(saveFile), STORE_TYPE);
@@ -125,7 +125,7 @@ public final class SaitamaProgression {
             return 0;
         }
 
-        int gained = Math.max(0, Math.min(amount, 1_000_000_000));
+        int gained = Math.max(0, Math.min(amount, 2_000_000_000));
         long total = (long) progress.xp + gained;
         progress.xp = (int) Math.min(Integer.MAX_VALUE, total);
         while (progress.level < SaitamaConfig.I.progressionMaxLevel) {

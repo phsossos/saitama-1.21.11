@@ -12,7 +12,7 @@ import net.minecraft.client.renderer.GameRenderer;
 import net.minecraft.util.Mth;
 import net.minecraft.world.entity.Entity;
 import net.minecraft.world.phys.Vec3;
-import net.fabricmc.fabric.api.client.rendering.v1.world.WorldRenderContext;
+import net.minecraftforge.client.event.RenderLevelStageEvent;
 import org.joml.Matrix4f;
 
 /**
@@ -49,19 +49,17 @@ public final class DomainRenderer {
 
     public static void reset() { centre = null; }
 
-    public static void render(WorldRenderContext context) {
-        if (centre == null) return;
-        // Fabric's 1.21.11 drawing event exposes the current pose stack. The main camera is
-        // queried from GameRenderer because camera extraction data is no longer part of this phase.
-        float t = age;
+    public static void render(RenderLevelStageEvent e) {
+        if (centre == null || e.getStage() != RenderLevelStageEvent.Stage.AFTER_WEATHER) return;
+        float t = age + e.getPartialTick();
         float k = Math.min(1f, t / OPEN) - 1;
         float radius = RADIUS * Math.max(0.02f, 1 + 2.7f * k * k * k + 1.7f * k * k);     // overshoot on opening
         float shatter = Mth.clamp((t - hold) / CLOSE, 0f, 1f);
         float alpha = 1 - shatter;
-        Vec3 camera = Minecraft.getInstance().gameRenderer.getMainCamera().getPosition();
+        Vec3 camera = e.getCamera().getPosition();
         boolean inside = camera.distanceTo(centre) < radius;
 
-        PoseStack pose = context.matrices();
+        PoseStack pose = e.getPoseStack();
         pose.pushPose();
         pose.translate(centre.x - camera.x, centre.y - camera.y, centre.z - camera.z);
         Matrix4f m = pose.last().pose();

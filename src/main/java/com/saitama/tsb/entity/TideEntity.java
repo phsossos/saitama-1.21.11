@@ -12,8 +12,6 @@ import com.saitama.tsb.sound.ModSounds;
 import net.minecraft.core.particles.ParticleTypes;
 import net.minecraft.core.registries.Registries;
 import net.minecraft.nbt.CompoundTag;
-import net.minecraft.world.level.storage.ValueInput;
-import net.minecraft.world.level.storage.ValueOutput;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.syncher.EntityDataAccessor;
 import net.minecraft.network.syncher.EntityDataSerializers;
@@ -88,10 +86,10 @@ public class TideEntity extends PathfinderMob implements Enemy {
         return PROTECTED.getOrDefault(p.getUUID(), 0L) > p.level().getGameTime();
     }
 
-    @Override protected void defineSynchedData(SynchedEntityData.Builder builder) {
-        super.defineSynchedData(builder);
-        builder.define(PHASE, BASE);
-        builder.define(WILD_LOOK, false);
+    @Override protected void defineSynchedData() {
+        super.defineSynchedData();
+        entityData.define(PHASE, BASE);
+        entityData.define(WILD_LOOK, false);
     }
 
     @Override protected void registerGoals() {
@@ -134,10 +132,10 @@ public class TideEntity extends PathfinderMob implements Enemy {
         return amount * damageScale();
     }
 
-    @Override public boolean hurtServer(ServerLevel world, DamageSource src, float amount) {
-        if (src.is(DamageTypes.GENERIC_KILL)) return super.hurtServer(world, src, amount);
+    @Override public boolean hurt(DamageSource src, float amount) {
+        if (src.is(DamageTypes.GENERIC_KILL)) return super.hurt(src, amount);
         if (phase() == TRANSFORMING) return false;
-        if (counterUntil > tickCount) {
+        if (!level().isClientSide && counterUntil > tickCount) {
             if (src.getDirectEntity() instanceof Projectile pr) { pr.discard(); return false; }
             if (src.getEntity() instanceof LivingEntity attacker && attacker != this && distanceTo(attacker) < 9) {
                 counterUntil = 0;
@@ -145,8 +143,8 @@ public class TideEntity extends PathfinderMob implements Enemy {
                 return false;
             }
         }
-        if (tryDodge(src)) return false;
-        return super.hurtServer(world, src, amount);
+        if (!level().isClientSide && tryDodge(src)) return false;
+        return super.hurt(src, amount);
     }
 
     /** Grabbed or knocked away by a skill: whatever he was doing is broken off, so he cannot act or dodge. */
@@ -375,8 +373,7 @@ public class TideEntity extends PathfinderMob implements Enemy {
     private void strike(LivingEntity t, float share) {
         if (!t.isAlive()) return;
         t.invulnerableTime = 0;
-        if (!(level() instanceof ServerLevel serverLevel)) return;
-        t.hurtServer(serverLevel, new DamageSource(serverLevel.registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
+        t.hurt(new DamageSource(level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
                 .getHolderOrThrow(TRUE_DAMAGE), this), power() * share);
         swing(random.nextBoolean() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
     }
@@ -554,7 +551,7 @@ public class TideEntity extends PathfinderMob implements Enemy {
             int n = i;
             later(i, () -> {
                 if (n < 16) face(t);
-                SaitamaParticleManager.gather(w, position().add(0, 1.0, 0), 2.4 - n * 0.08, 7, ModParticles.FOAM);
+                SaitamaParticleManager.gather(w, position().add(0, 1.0, 0), 2.4 - n * 0.08, 7, ModParticles.FOAM.get());
                 if (n % 5 == 0) TideFx.ripple(w, position(), 1.5 + n * 0.1);
                 if (n % 6 == 0) SaitamaParticleManager.sound(w, position(), SoundEvents.CONDUIT_AMBIENT_SHORT, 2.5f, 0.6f + n * 0.04f);
             });
@@ -674,18 +671,17 @@ public class TideEntity extends PathfinderMob implements Enemy {
 
     // ---------------- persistence, boss bar ----------------
 
-    @Override protected void addAdditionalSaveData(ValueOutput output) {
-        super.addAdditionalSaveData(output);
-        output.putInt("BossPhase", phase());
+    @Override public void addAdditionalSaveData(CompoundTag tag) {
+        super.addAdditionalSaveData(tag);
+        tag.putInt("BossPhase", phase());
     }
 
-    @Override protected void readAdditionalSaveData(ValueInput input) {
-        super.readAdditionalSaveData(input);
-        int savedPhase = input.getIntOr("BossPhase", BASE);
-        if (savedPhase != BASE) {          // saved mid-transformation: finish it
+    @Override public void readAdditionalSaveData(CompoundTag tag) {
+        super.readAdditionalSaveData(tag);
+        if (tag.getInt("BossPhase") != BASE) {          // saved mid-transformation: finish it
             entityData.set(PHASE, SPRINGTIDE);
             entityData.set(WILD_LOOK, true);
-            float health = savedPhase == SPRINGTIDE ? getHealth() : getMaxHealth();
+            float health = tag.getInt("BossPhase") == SPRINGTIDE ? getHealth() : getMaxHealth();
             getAttribute(Attributes.MOVEMENT_SPEED).setBaseValue(0.44);
             setNoGravity(false);
             setHealth(health);

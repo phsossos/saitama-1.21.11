@@ -8,7 +8,7 @@ pushd "%WRAPPER_DIR%"
 >settings.gradle echo rootProject.name = 'wrapper-bootstrap'
 >build.gradle echo // temporary wrapper bootstrap project
 
-gradle wrapper --gradle-version 9.2.1
+gradle wrapper --gradle-version 8.8
 if errorlevel 1 (
     echo.
     echo Could not generate the Gradle Wrapper. Check that Gradle is installed and available in PATH.

@@ -10,22 +10,21 @@ import net.minecraft.client.particle.TextureSheetParticle;
 import net.minecraft.util.Mth;
 import net.minecraft.world.phys.AABB;
 import net.minecraft.world.phys.Vec3;
-import net.fabricmc.fabric.api.client.particle.v1.ParticleFactoryRegistry;
+import net.minecraftforge.client.event.RegisterParticleProvidersEvent;
 import org.joml.Vector3f;
 
 /** Client side of the water particles: droplets, foam, and oriented quads (rings, waves, trails, arcs). */
 public final class TideParticles {
     private TideParticles() {}
 
-    public static void register() {
-        ParticleFactoryRegistry registry = ParticleFactoryRegistry.getInstance();
-        registry.register(ModParticles.SPLASH, sprites -> (t, w, x, y, z, a, b, c) -> new Drop(w, x, y, z, a, b, c, sprites, false));
-        registry.register(ModParticles.FOAM, sprites -> (t, w, x, y, z, a, b, c) -> new Drop(w, x, y, z, a, b, c, sprites, true));
-        registry.register(ModParticles.CRESCENT, sprites -> (t, w, x, y, z, a, b, c) -> new Shape(w, x, y, z, a, b, c, sprites, Kind.CRESCENT));
-        registry.register(ModParticles.RIPPLE, sprites -> (t, w, x, y, z, a, b, c) -> new Shape(w, x, y, z, a, b, c, sprites, Kind.RIPPLE));
-        registry.register(ModParticles.HALO, sprites -> (t, w, x, y, z, a, b, c) -> new Shape(w, x, y, z, a, b, c, sprites, Kind.HALO));
-        registry.register(ModParticles.WAVE, sprites -> (t, w, x, y, z, a, b, c) -> new Shape(w, x, y, z, a, b, c, sprites, Kind.WAVE));
-        registry.register(ModParticles.STREAK, sprites -> (t, w, x, y, z, a, b, c) -> new Shape(w, x, y, z, a, b, c, sprites, Kind.STREAK));
+    public static void register(RegisterParticleProvidersEvent e) {
+        e.registerSpriteSet(ModParticles.SPLASH.get(), s -> (t, w, x, y, z, a, b, c) -> new Drop(w, x, y, z, a, b, c, s, false));
+        e.registerSpriteSet(ModParticles.FOAM.get(), s -> (t, w, x, y, z, a, b, c) -> new Drop(w, x, y, z, a, b, c, s, true));
+        e.registerSpriteSet(ModParticles.CRESCENT.get(), s -> (t, w, x, y, z, a, b, c) -> new Shape(w, x, y, z, a, b, c, s, Kind.CRESCENT));
+        e.registerSpriteSet(ModParticles.RIPPLE.get(), s -> (t, w, x, y, z, a, b, c) -> new Shape(w, x, y, z, a, b, c, s, Kind.RIPPLE));
+        e.registerSpriteSet(ModParticles.HALO.get(), s -> (t, w, x, y, z, a, b, c) -> new Shape(w, x, y, z, a, b, c, s, Kind.HALO));
+        e.registerSpriteSet(ModParticles.WAVE.get(), s -> (t, w, x, y, z, a, b, c) -> new Shape(w, x, y, z, a, b, c, s, Kind.WAVE));
+        e.registerSpriteSet(ModParticles.STREAK.get(), s -> (t, w, x, y, z, a, b, c) -> new Shape(w, x, y, z, a, b, c, s, Kind.STREAK));
     }
 
     private static final class Drop extends TextureSheetParticle {

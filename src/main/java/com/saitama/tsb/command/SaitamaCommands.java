@@ -15,7 +15,7 @@ import net.minecraft.network.chat.Component;
 import java.util.Collection;
 
 public final class SaitamaCommands {
-    private static final int MAX_XP_GRANT = 20_000_000;   // one command can reach level 1000
+    private static final int MAX_XP_GRANT = 2_000_000_000;   // one command can reach level 10000
 
     public static void register(CommandDispatcher<CommandSourceStack> d) {
         LiteralArgumentBuilder<CommandSourceStack> addXp = Commands.literal("add")
@@ -92,7 +92,7 @@ public final class SaitamaCommands {
 
     private static int spawnTide(ServerPlayer p) {
         var level = p.serverLevel();
-        var boss = com.saitama.tsb.entity.ModEntities.LAM_TRIEU.create(level);
+        var boss = com.saitama.tsb.entity.ModEntities.LAM_TRIEU.get().create(level);
         if (boss == null) return 0;
         var look = p.getViewVector(1f);
         var flat = new net.minecraft.world.phys.Vec3(look.x, 0, look.z).normalize().scale(5);

@@ -5,7 +5,7 @@ import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import com.saitama.tsb.SaitamaTSB;
-import net.fabricmc.loader.api.FabricLoader;
+import net.minecraftforge.fml.loading.FMLPaths;
 
 import java.nio.file.Files;
 import java.nio.file.Path;
@@ -49,13 +49,13 @@ public class SaitamaConfig {
     public double kjVfxQuality = 1.0;
     public int kjSeriesSeconds = 190;   // length of the 20 Series awakening
     public int timeChangerUnlockLevel = 100;
-    public boolean maxLevel300Migrated = true, maxLevel1000Migrated = true;
+    public boolean maxLevel300Migrated = true, maxLevel1000Migrated = true, maxLevel10000Migrated = true;
     /** Hold jump to charge; full-bar height goes from Base (level 1) to Max (level 1000). */
     public boolean enableChargedJump = true;
     public double chargedJumpBaseHeight = 6, chargedJumpMaxHeight = 24;
     /** Vanilla armor stops at 30; each level-armor point above that reduces damage by this fraction (max 60%). */
     public double armorOverflowReductionPerPoint = 0.005;
-    public int progressionMaxLevel = 1000, progressionBaseXp = 100, progressionXpPerLevel = 35;
+    public int progressionMaxLevel = 10000, progressionBaseXp = 100, progressionXpPerLevel = 35;
     public double progressionHealthPerLevel = 0.9, progressionSpeedPerLevel = 0.0035,
             progressionJumpPerLevel = 0.0035, progressionDamagePerLevel = 0.02;
     // DESTRUCTION
@@ -79,7 +79,7 @@ public class SaitamaConfig {
             shockwaveIntensity = 1.0, afterimageQuality = 1.0;
 
     public static void load() {
-        Path p = FabricLoader.getInstance().getConfigDir().resolve("saitama_tsb.json");
+        Path p = FMLPaths.CONFIGDIR.get().resolve("saitama_tsb.json");
         try {
             if (Files.exists(p)) {
                 JsonObject raw = JsonParser.parseString(Files.readString(p)).getAsJsonObject();
@@ -102,6 +102,8 @@ public class SaitamaConfig {
                     // old config files still hold the 300-level cap: raise it once
                     if (!raw.has("maxLevel1000Migrated") && c.progressionMaxLevel == 300) c.progressionMaxLevel = 1000;
                     c.maxLevel1000Migrated = true;
+                    if (!raw.has("maxLevel10000Migrated") && c.progressionMaxLevel == 1000) c.progressionMaxLevel = 10000;
+                    c.maxLevel10000Migrated = true;
                     c.configVersion = 2;
                     I = c;
                 }
@@ -124,7 +126,7 @@ public class SaitamaConfig {
         attackRange = clamp(attackRange, 1, 8);
         cooldownMultiplier = clamp(cooldownMultiplier, 0.05, 20);
         awakeningGainMultiplier = clamp(awakeningGainMultiplier, 0, 50);
-        progressionMaxLevel = (int) clamp(progressionMaxLevel, 2, 1000);
+        progressionMaxLevel = (int) clamp(progressionMaxLevel, 2, 10000);
         chargedJumpBaseHeight = clamp(chargedJumpBaseHeight, 2, 64);
         chargedJumpMaxHeight = clamp(chargedJumpMaxHeight, chargedJumpBaseHeight, 64);
         timeChangerUnlockLevel = (int) clamp(timeChangerUnlockLevel, 1, progressionMaxLevel);
