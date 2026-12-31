@@ -1,0 +1,9 @@
+{
+  "required": true,
+  "minVersion": "0.8",
+  "package": "com.saitama.tsb.mixin",
+  "compatibilityLevel": "JAVA_21",
+  "refmap": "saitama_tsb.refmap.json",
+  "client": ["CameraMixin"],
+  "injectors": { "defaultRequire": 1 }
+}

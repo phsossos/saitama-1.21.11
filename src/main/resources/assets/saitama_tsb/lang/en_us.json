@@ -1,0 +1,19 @@
+{
+  "category.saitama_tsb": "SAITAMA — THE STRONGEST BATTLEGROUNDS",
+  "key.saitama_tsb.skill1": "Skill Slot 1 (Normal Punch / Death Counter)",
+  "key.saitama_tsb.skill2": "Skill Slot 2 (Consecutive Punches / Table Flip)",
+  "key.saitama_tsb.skill3": "Skill Slot 3 (Shove / Serious Punch)",
+  "key.saitama_tsb.skill4": "Skill Slot 4 (Uppercut / Omni-Directional Punch)",
+  "key.saitama_tsb.serious": "Activate Serious Mode",
+  "key.saitama_tsb.hud": "Toggle HUD",
+  "item.saitama_tsb.saitama_trash_can": "Saitama Trash Can",
+  "key.saitama_tsb.time_changer": "Time Changer (unlocks at max level)",
+  "item.saitama_tsb.saitama_serum": "Saitama Serum",
+  "item.saitama_tsb.kj_serum": "KJ Serum",
+  "item.saitama_tsb.tide_serum": "Tide Serum (Lam Triều)",
+  "key.saitama_tsb.block": "Block (KJ)",
+  "entity.saitama_tsb.lam_trieu": "Lam Triều",
+  "item.saitama_tsb.lam_trieu_spawn_egg": "Lam Triều Spawn Egg",
+  "death.attack.saitama_true": "%1$s was broken by %2$s",
+  "death.attack.saitama_true.player": "%1$s was broken by %2$s"
+}

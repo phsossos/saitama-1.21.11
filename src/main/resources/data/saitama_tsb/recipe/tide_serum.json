@@ -1,0 +1,15 @@
+{
+  "type": "minecraft:crafting_shapeless",
+  "category": "misc",
+  "ingredients": [
+    "minecraft:netherite_ingot",
+    "minecraft:heart_of_the_sea",
+    "minecraft:prismarine_crystals",
+    "minecraft:prismarine_crystals",
+    "minecraft:potion"
+  ],
+  "result": {
+    "id": "saitama_tsb:tide_serum",
+    "count": 1
+  }
+}
