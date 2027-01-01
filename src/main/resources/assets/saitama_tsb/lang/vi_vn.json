@@ -12,6 +12,8 @@
   "item.saitama_tsb.kj_serum": "Thuốc KJ",
   "item.saitama_tsb.tide_serum": "Thủy Triều Đan (Lam Triều)",
   "key.saitama_tsb.block": "Đỡ đòn (KJ)",
+  "entity.saitama_tsb.kj_boss": "KJ",
+  "item.saitama_tsb.kj_boss_spawn_egg": "Trứng triệu hồi KJ",
   "entity.saitama_tsb.lam_trieu": "Lam Triều",
   "item.saitama_tsb.lam_trieu_spawn_egg": "Trứng triệu hồi Lam Triều",
   "death.attack.saitama_true": "%1$s bị %2$s đánh gục",

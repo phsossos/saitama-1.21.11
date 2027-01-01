@@ -32,10 +32,14 @@ public final class ModItems {
             () -> new net.minecraftforge.common.ForgeSpawnEggItem(com.saitama.tsb.entity.ModEntities.LAM_TRIEU,
                     0x18948E, 0xFF7662, new Item.Properties()));
 
+    public static final RegistryObject<Item> KJ_BOSS_EGG = ITEMS.register("kj_boss_spawn_egg",
+            () -> new net.minecraftforge.common.ForgeSpawnEggItem(com.saitama.tsb.entity.ModEntities.KJ_BOSS,
+                    0x232323, 0xC8102E, new Item.Properties()));
+
     public static void register(IEventBus modBus) {
         ITEMS.register(modBus);
         modBus.addListener((BuildCreativeModeTabContentsEvent e) -> {
-            if (e.getTabKey() == CreativeModeTabs.SPAWN_EGGS) e.accept(TIDE_EGG);
+            if (e.getTabKey() == CreativeModeTabs.SPAWN_EGGS) { e.accept(TIDE_EGG); e.accept(KJ_BOSS_EGG); }
             if (e.getTabKey() == CreativeModeTabs.TOOLS_AND_UTILITIES) e.accept(TRASH_CAN);
             if (e.getTabKey() == CreativeModeTabs.FOOD_AND_DRINKS) { e.accept(SERUM); e.accept(KJ_SERUM); e.accept(TIDE_SERUM); }
         });

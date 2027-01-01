@@ -40,6 +40,13 @@ public class SaitamaConfig {
             springtideHealth = 50000, springtideArmor = 5000, springtideDamage = 1000, bossArmorConstant = 2500;
     /** Chance that the boss sidesteps an incoming hit while it is between moves (0 turns dodging off). */
     public double bossDodgeChance = 0.2;
+    /** Multiplies the Lam Trieu boss's damage (0.5 = half). */
+    public double tideDamageScale = 0.5;
+    // KJ boss: Lam Trieu's numbers from before that cut
+    public double kjBossHealth = 2000, kjBossArmor = 100, kjBossDamage = 100,
+            kjBossSeriesHealth = 50000, kjBossSeriesArmor = 5000, kjBossSeriesDamage = 1000;
+    /** Level at which incoming damage is halved by level armor; 0 turns it off. */
+    public double levelDefenseHalfLevel = 1500;
     // Lam Trieu as a player character (separate from the boss numbers above)
     public double tidePowerDamage = 1.0, tidePowerSpringtideDamage = 2.0;
     public int tidePowerFormSeconds = 60;
@@ -140,6 +147,14 @@ public class SaitamaConfig {
         springtideDamage = clamp(springtideDamage, 0, 1_000_000);
         bossArmorConstant = clamp(bossArmorConstant, 1, 1_000_000);
         bossDodgeChance = clamp(bossDodgeChance, 0, 0.9);
+        tideDamageScale = clamp(tideDamageScale, 0, 10);
+        kjBossHealth = clamp(kjBossHealth, 1, 10_000_000);
+        kjBossSeriesHealth = clamp(kjBossSeriesHealth, 1, 10_000_000);
+        kjBossArmor = clamp(kjBossArmor, 0, 10_000_000);
+        kjBossSeriesArmor = clamp(kjBossSeriesArmor, 0, 10_000_000);
+        kjBossDamage = clamp(kjBossDamage, 0, 10_000_000);
+        kjBossSeriesDamage = clamp(kjBossSeriesDamage, 0, 10_000_000);
+        levelDefenseHalfLevel = clamp(levelDefenseHalfLevel, 0, 1_000_000);
         tidePowerDamage = clamp(tidePowerDamage, 0, 100);
         tidePowerSpringtideDamage = clamp(tidePowerSpringtideDamage, 0, 100);
         tidePowerFormSeconds = (int) clamp(tidePowerFormSeconds, 10, 3600);

@@ -66,9 +66,10 @@ public class TideEntity extends PathfinderMob implements Enemy {
 
     private record Task(int at, Runnable run) {}
     private final List<Task> tasks = new ArrayList<>();
-    private final ServerBossEvent bar = new ServerBossEvent(Component.literal("Lam Tri\u1ec1u"),
+    protected final ServerBossEvent bar = new ServerBossEvent(Component.literal("Lam Tri\u1ec1u"),
             BossEvent.BossBarColor.BLUE, BossEvent.BossBarOverlay.PROGRESS);
-    private int busyUntil, counterUntil, riposteUntil, nextAbyss, nextDodge, transformAge;
+    private int busyUntil, nextAbyss, nextDodge;
+    protected int counterUntil, riposteUntil, transformAge;
 
     public TideEntity(EntityType<? extends TideEntity> type, Level level) {
         super(type, level);
@@ -109,19 +110,43 @@ public class TideEntity extends PathfinderMob implements Enemy {
 
     public int phase() { return entityData.get(PHASE); }
     public boolean wildLook() { return entityData.get(WILD_LOOK); }
-    private boolean wild() { return phase() == SPRINGTIDE; }
+    protected boolean wild() { return phase() == SPRINGTIDE; }
+
+    // ---------------- what another boss can change ----------------
+
+    protected String title(boolean awakened) { return awakened ? "Lam Tri\u1ec1u, Springtide" : "Lam Tri\u1ec1u"; }
+    protected double bossHealth(boolean awakened) { return awakened ? SaitamaConfig.I.springtideHealth : SaitamaConfig.I.tideHealth; }
+    protected double bossArmor(boolean awakened) { return awakened ? SaitamaConfig.I.springtideArmor : SaitamaConfig.I.tideArmor; }
+    protected double bossDamage(boolean awakened) {
+        return (awakened ? SaitamaConfig.I.springtideDamage : SaitamaConfig.I.tideDamage) * SaitamaConfig.I.tideDamageScale;
+    }
+    protected String transformAnim() { return "tide_awaken"; }
+    protected int transformTicks() { return TRANSFORM_TICKS; }
+    protected void dropTasks() { tasks.clear(); }
+
+    /** Looks, stance and aura, once per tick. */
+    protected void ambient(ServerLevel w) {
+        if (tickCount % 20 == 0) AnimPacket.playEntity(this, wildLook() ? "tide_look_wild" : "tide_look");
+        if (wild() && tickCount % 4 == 0) TideFx.splash(w, position().add(0, 0.3, 0), 3, 0.5, 0.12);
+        if (wild() && tickCount % 24 == 0) TideFx.ripple(w, position(), 1.4);
+    }
+
+    protected void dodgeEffect(ServerLevel w, Vec3 side) {
+        AnimPacket.playEntity(this, "tide_dodge");
+        TideFx.trail(w, position(), position().add(side.scale(2.2)));
+        TideFx.ripple(w, position(), 1.6);
+    }
 
     // ---------------- health and armor ----------------
 
     public float virtualMaxHealth() {
-        SaitamaConfig c = SaitamaConfig.I;
-        return (float) (wild() ? c.springtideHealth : c.tideHealth);
+        return (float) bossHealth(wild());
     }
 
     private float damageScale() { return 1024f / Math.max(1f, virtualMaxHealth()); }
 
     public float armorPoints() {
-        return (float) (wild() ? SaitamaConfig.I.springtideArmor : SaitamaConfig.I.tideArmor);
+        return (float) bossArmor(wild());
     }
 
     @Override protected float getDamageAfterArmorAbsorb(DamageSource src, float amount) {
@@ -171,9 +196,7 @@ public class TideEntity extends PathfinderMob implements Enemy {
         Vec3 side = new Vec3(-away.z, 0, away.x).scale(random.nextBoolean() ? 0.9 : -0.9);
         setDeltaMovement(side.x, 0.25, side.z);
         hasImpulse = true;
-        AnimPacket.playEntity(this, "tide_dodge");
-        TideFx.trail((ServerLevel) level(), position(), position().add(side.scale(2.2)));
-        TideFx.ripple((ServerLevel) level(), position(), 1.6);
+        dodgeEffect((ServerLevel) level(), side);
         followUp(10, () -> { if (reaches(attacker, 6)) combo(attacker); });
         return true;
     }
@@ -206,15 +229,15 @@ public class TideEntity extends PathfinderMob implements Enemy {
         ServerPlayer nearest = null;
         for (ServerPlayer p : w.players()) {
             if (p.distanceToSqr(this) > 48 * 48) continue;
-            PROTECTED.put(p.getUUID(), w.getGameTime() + TRANSFORM_TICKS + 10);
+            PROTECTED.put(p.getUUID(), w.getGameTime() + transformTicks() + 10);
             if (nearest == null || p.distanceToSqr(this) < nearest.distanceToSqr(this)) nearest = p;
         }
         if (nearest != null) face(nearest);
-        AnimPacket.playEntity(this, "tide_awaken");
+        AnimPacket.playEntity(this, transformAnim());
         SaitamaParticleManager.sound(w, position(), SoundEvents.BEACON_DEACTIVATE, 3f, 0.5f);
     }
 
-    private void transformTick(ServerLevel w) {
+    protected void transformTick(ServerLevel w) {
         int t = ++transformAge;
         setDeltaMovement(Vec3.ZERO);
         Vec3 feet = position(), c = feet.add(0, 1, 0);
@@ -250,7 +273,7 @@ public class TideEntity extends PathfinderMob implements Enemy {
         if (t >= TRANSFORM_TICKS) finishTransformation();
     }
 
-    private void finishTransformation() {
+    protected void finishTransformation() {
         entityData.set(PHASE, SPRINGTIDE);
         entityData.set(WILD_LOOK, true);
         setNoGravity(false);
@@ -270,7 +293,7 @@ public class TideEntity extends PathfinderMob implements Enemy {
         ServerLevel w = (ServerLevel) level();
         bar.setProgress(Math.max(0f, Math.min(1f, getHealth() / getMaxHealth())));
         if (tickCount % 5 == 0) {
-            String name = phase() == TRANSFORMING ? "???" : wild() ? "Lam Tri\u1ec1u, Springtide" : "Lam Tri\u1ec1u";
+            String name = phase() == TRANSFORMING ? "???" : title(wild());
             bar.setName(Component.literal(name + "   " + Math.round(getHealth() / getMaxHealth() * virtualMaxHealth())
                     + " / " + Math.round(virtualMaxHealth()) + "   Armor " + Math.round(armorPoints())));
         }
@@ -283,9 +306,7 @@ public class TideEntity extends PathfinderMob implements Enemy {
         }
         due.forEach(t -> t.run().run());
 
-        if (tickCount % 20 == 0) AnimPacket.playEntity(this, wildLook() ? "tide_look_wild" : "tide_look");
-        if (wild() && tickCount % 4 == 0) TideFx.splash(w, position().add(0, 0.3, 0), 3, 0.5, 0.12);
-        if (wild() && tickCount % 24 == 0) TideFx.ripple(w, position(), 1.4);
+        ambient(w);
         LivingEntity target = getTarget();
         if (target == null || !target.isAlive() || tickCount < busyUntil) return;
         double dist = distanceTo(target);
@@ -294,7 +315,7 @@ public class TideEntity extends PathfinderMob implements Enemy {
         chooseMove(w, target, dist);
     }
 
-    private void chooseMove(ServerLevel w, LivingEntity t, double dist) {
+    protected void chooseMove(ServerLevel w, LivingEntity t, double dist) {
         face(t);
         if (wild()) {
             if (tickCount >= nextAbyss && dist < 16) abyssCrash(w, t);
@@ -322,27 +343,27 @@ public class TideEntity extends PathfinderMob implements Enemy {
 
     // ---------------- helpers ----------------
 
-    private void later(int delay, Runnable r) { tasks.add(new Task(tickCount + delay, r)); }
+    protected void later(int delay, Runnable r) { tasks.add(new Task(tickCount + delay, r)); }
 
     /** Stays committed until the chained move starts, so chooseMove cannot cut in. */
-    private void followUp(int delay, Runnable move) {
+    protected void followUp(int delay, Runnable move) {
         busyUntil = Math.max(busyUntil, tickCount + delay + 1);
         later(delay, move);
     }
 
-    private void begin(String name, String anim, int busy) {
+    protected void begin(String name, String anim, int busy) {
         busyUntil = tickCount + busy;
         getNavigation().stop();
         if (anim != null) AnimPacket.playEntity(this, anim);
         if (name != null) say(name);
     }
 
-    private void say(String text) {
+    protected void say(String text) {
         for (ServerPlayer p : ((ServerLevel) level()).players())
             if (p.distanceToSqr(this) < 40 * 40) EffectPackets.title(p, text, true);
     }
 
-    private void face(LivingEntity t) {
+    protected void face(LivingEntity t) {
         Vec3 d = t.position().subtract(position());
         float yaw = (float) (Math.atan2(d.z, d.x) * 180 / Math.PI) - 90f;
         setYRot(yaw);
@@ -350,27 +371,27 @@ public class TideEntity extends PathfinderMob implements Enemy {
         setYHeadRot(yaw);
     }
 
-    private Vec3 toward(LivingEntity t) {
+    protected Vec3 toward(LivingEntity t) {
         Vec3 d = t.position().subtract(position());
         Vec3 f = new Vec3(d.x, 0, d.z);
         return f.lengthSqr() < 1e-4 ? new Vec3(0, 0, 1) : f.normalize();
     }
 
-    private Vec3 front(LivingEntity t, double dist) { return position().add(toward(t).scale(dist)); }
+    protected Vec3 front(LivingEntity t, double dist) { return position().add(toward(t).scale(dist)); }
 
-    private void dash(LivingEntity t, double speed) {
+    protected void dash(LivingEntity t, double speed) {
         face(t);
         Vec3 v = toward(t).scale(Math.min(speed, Math.max(0, distanceTo(t) - 1.2)));
         setDeltaMovement(v.x, 0.05, v.z);
         hasImpulse = true;
     }
 
-    private boolean reaches(LivingEntity t, double r) { return t.isAlive() && distanceTo(t) <= r; }
+    protected boolean reaches(LivingEntity t, double r) { return t.isAlive() && distanceTo(t) <= r; }
 
-    private float power() { return (float) (wild() ? SaitamaConfig.I.springtideDamage : SaitamaConfig.I.tideDamage); }
+    private float power() { return (float) bossDamage(wild()); }
 
     /** True damage: ignores armor, enchantments and resistance. share = fraction of the move's damage. */
-    private void strike(LivingEntity t, float share) {
+    protected void strike(LivingEntity t, float share) {
         if (!t.isAlive()) return;
         t.invulnerableTime = 0;
         t.hurt(new DamageSource(level().registryAccess().registryOrThrow(Registries.DAMAGE_TYPE)
@@ -378,24 +399,24 @@ public class TideEntity extends PathfinderMob implements Enemy {
         swing(random.nextBoolean() ? InteractionHand.MAIN_HAND : InteractionHand.OFF_HAND);
     }
 
-    private List<LivingEntity> victims(Vec3 c, double r) {
+    protected List<LivingEntity> victims(Vec3 c, double r) {
         return level().getEntitiesOfClass(LivingEntity.class, new net.minecraft.world.phys.AABB(c, c).inflate(r), e ->
                 e != this && e.isAlive() && e.position().distanceToSqr(c) <= r * r
                         && (e instanceof Player p ? !p.isCreative() && !p.isSpectator() : e == getTarget() || e == getLastHurtByMob()));
     }
 
-    private void area(Vec3 c, double r, float share, double push, double lift) {
+    protected void area(Vec3 c, double r, float share, double push, double lift) {
         for (LivingEntity e : victims(c, r)) {
             strike(e, share);
             KnockbackManager.launch(e, e.position().subtract(c), push, lift);
         }
     }
 
-    private static Vec3 mid(LivingEntity e) { return e.position().add(0, e.getBbHeight() * 0.6, 0); }
+    protected static Vec3 mid(LivingEntity e) { return e.position().add(0, e.getBbHeight() * 0.6, 0); }
 
     // ---------------- Tide form ----------------
 
-    private void combo(LivingEntity t) {
+    protected void combo(LivingEntity t) {
         ServerLevel w = (ServerLevel) level();
         begin(null, null, wild() ? 34 : 42);
         int[] at = {0, 7, 14, 23};
@@ -485,7 +506,7 @@ public class TideEntity extends PathfinderMob implements Enemy {
         });
     }
 
-    private void riposte(LivingEntity t) {
+    protected void riposte(LivingEntity t) {
         ServerLevel w = (ServerLevel) level();
         tasks.clear();
         begin("RIPOSTE!", "tide_riposte", 38);

@@ -272,6 +272,13 @@ public final class SaitamaProgression {
     }
 
     /** Jump Boost is used as a fallback that actually affects vanilla jump physics. */
+    /** Level armor: the share of incoming damage (0..0.9) that this level shrugs off. */
+    public static float levelDefense(int level) {
+        double half = SaitamaConfig.I.levelDefenseHalfLevel;
+        if (half <= 0 || !SaitamaConfig.I.enableProgression) return 0f;
+        return (float) Math.min(0.9, level / (level + half));
+    }
+
     private static void applyJumpBoost(ServerPlayer player, int level) {
         if (SaitamaConfig.I.enableChargedJump && isPowered(player)) {      // the jump bar replaces the permanent boost
             MobEffectInstance old = player.getEffect(MobEffects.JUMP);

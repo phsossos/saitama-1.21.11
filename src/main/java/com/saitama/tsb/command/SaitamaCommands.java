@@ -50,6 +50,9 @@ public final class SaitamaCommands {
                 .then(Commands.literal("trieu").requires(src -> src.hasPermission(2))
                         .then(Commands.literal("spawn").executes(c -> spawnTide(c.getSource().getPlayerOrException())))
                         .then(Commands.literal("remove").executes(c -> removeTide(c.getSource().getPlayerOrException()))))
+                .then(Commands.literal("kjboss").requires(src -> src.hasPermission(2))
+                        .then(Commands.literal("spawn").executes(c -> spawnKjBoss(c.getSource().getPlayerOrException())))
+                        .then(Commands.literal("remove").executes(c -> removeKjBoss(c.getSource().getPlayerOrException()))))
                 .then(Commands.literal("character")
                         .then(Commands.literal("saitama").executes(c -> character(c.getSource().getPlayerOrException(), false)))
                         .then(Commands.literal("kj").executes(c -> character(c.getSource().getPlayerOrException(), true)))
@@ -104,7 +107,27 @@ public final class SaitamaCommands {
     }
 
     private static int removeTide(ServerPlayer p) {
-        var all = p.serverLevel().getEntitiesOfClass(com.saitama.tsb.entity.TideEntity.class, p.getBoundingBox().inflate(256));
+        var all = p.serverLevel().getEntitiesOfClass(com.saitama.tsb.entity.TideEntity.class, p.getBoundingBox().inflate(256),
+                e -> !(e instanceof com.saitama.tsb.entity.KjBossEntity));
+        all.forEach(net.minecraft.world.entity.Entity::discard);
+        return all.size();
+    }
+
+    private static int spawnKjBoss(ServerPlayer p) {
+        var level = p.serverLevel();
+        var boss = com.saitama.tsb.entity.ModEntities.KJ_BOSS.get().create(level);
+        if (boss == null) return 0;
+        var look = p.getViewVector(1f);
+        var flat = new net.minecraft.world.phys.Vec3(look.x, 0, look.z).normalize().scale(5);
+        boss.moveTo(p.getX() + flat.x, p.getY(), p.getZ() + flat.z, p.getYRot() + 180f, 0f);
+        boss.finalizeSpawn(level, level.getCurrentDifficultyAt(boss.blockPosition()),
+                net.minecraft.world.entity.MobSpawnType.COMMAND, null, null);
+        level.addFreshEntity(boss);
+        return 1;
+    }
+
+    private static int removeKjBoss(ServerPlayer p) {
+        var all = p.serverLevel().getEntitiesOfClass(com.saitama.tsb.entity.KjBossEntity.class, p.getBoundingBox().inflate(256));
         all.forEach(net.minecraft.world.entity.Entity::discard);
         return all.size();
     }

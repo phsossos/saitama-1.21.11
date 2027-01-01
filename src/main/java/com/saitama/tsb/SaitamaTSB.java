@@ -105,6 +105,13 @@ public class SaitamaTSB {
             e.setAmount(e.getAmount() * (1f - SaitamaProgression.armorOverflowReduction(p)));
     }
 
+    /** Level is armor. Applied after vanilla armor, so it also softens true damage such as the bosses'. */
+    @SubscribeEvent
+    public void levelArmor(LivingDamageEvent e) {
+        if (e.getEntity() instanceof ServerPlayer p && !e.getSource().is(DamageTypeTags.BYPASSES_INVULNERABILITY))
+            e.setAmount(e.getAmount() * (1f - SaitamaProgression.levelDefense(SaitamaProgression.getLevel(p))));
+    }
+
     /** KJ passive: a perfectly timed shield block stores a Black Flash. */
     @SubscribeEvent
     public void blocked(net.minecraftforge.event.entity.living.ShieldBlockEvent e) {

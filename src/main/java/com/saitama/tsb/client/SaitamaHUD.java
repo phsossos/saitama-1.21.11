@@ -51,7 +51,7 @@ public final class SaitamaHUD {
         String xpText = ClientState.xpRequired <= 0 ? "MAX LEVEL" : ClientState.xp + " / " + ClientState.xpRequired + " XP";
         ctx.drawCenteredString(tr, Component.literal(xpText), px + pw / 2, py + 23, 0xFFD8D8D8);
         ctx.renderItem(new ItemStack(Items.IRON_INGOT), px + 4, py + 32);
-        ctx.drawString(tr, Component.literal("IRON HEARTS: " + ClientState.ironHearts + "  |  +5 ARMOR / 10 LV"),
+        ctx.drawString(tr, Component.literal("IRON HEARTS: " + ClientState.ironHearts + "  |  DEF " + Math.round(com.saitama.tsb.progression.SaitamaProgression.levelDefense(ClientState.level) * 100) + "%"),
                 px + 23, py + 36, 0xFFE0E8F0);
 
         if (!ClientState.enabled) return;

@@ -12,6 +12,8 @@
   "item.saitama_tsb.kj_serum": "KJ Serum",
   "item.saitama_tsb.tide_serum": "Tide Serum (Lam Triều)",
   "key.saitama_tsb.block": "Block (KJ)",
+  "entity.saitama_tsb.kj_boss": "KJ",
+  "item.saitama_tsb.kj_boss_spawn_egg": "KJ Spawn Egg",
   "entity.saitama_tsb.lam_trieu": "Lam Triều",
   "item.saitama_tsb.lam_trieu_spawn_egg": "Lam Triều Spawn Egg",
   "death.attack.saitama_true": "%1$s was broken by %2$s",

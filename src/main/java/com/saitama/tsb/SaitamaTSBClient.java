@@ -26,6 +26,7 @@ public final class SaitamaTSBClient {
         @SubscribeEvent
         public static void renderers(net.minecraftforge.client.event.EntityRenderersEvent.RegisterRenderers e) {
             e.registerEntityRenderer(com.saitama.tsb.entity.ModEntities.LAM_TRIEU.get(), TideRenderer::new);
+            e.registerEntityRenderer(com.saitama.tsb.entity.ModEntities.KJ_BOSS.get(), KjBossRenderer::new);
         }
 
         @SubscribeEvent

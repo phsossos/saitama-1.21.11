@@ -17,8 +17,15 @@ public final class ModEntities {
             () -> EntityType.Builder.of(TideEntity::new, MobCategory.MONSTER)
                     .sized(0.6f, 1.95f).clientTrackingRange(10).fireImmune().build("lam_trieu"));
 
+    public static final RegistryObject<EntityType<KjBossEntity>> KJ_BOSS = ENTITIES.register("kj_boss",
+            () -> EntityType.Builder.<KjBossEntity>of(KjBossEntity::new, MobCategory.MONSTER)
+                    .sized(0.6f, 1.95f).clientTrackingRange(10).fireImmune().build("kj_boss"));
+
     public static void register(IEventBus modBus) {
         ENTITIES.register(modBus);
-        modBus.addListener((EntityAttributeCreationEvent e) -> e.put(LAM_TRIEU.get(), TideEntity.attributes().build()));
+        modBus.addListener((EntityAttributeCreationEvent e) -> {
+            e.put(LAM_TRIEU.get(), TideEntity.attributes().build());
+            e.put(KJ_BOSS.get(), TideEntity.attributes().build());
+        });
     }
 }

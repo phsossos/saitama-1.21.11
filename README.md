@@ -140,3 +140,11 @@ Unlimited Flex Works băng-rôn và chữ vàng · 20 Series quay số. Lam Tri�
   operator (bật cheats) có thể dùng `/saitama xp add 2000000000`.
 - Ở Lv.10000 sát thương gấp khoảng 201 lần Lv.1. Máu dừng ở 1024 vì giới hạn thuộc tính của Minecraft (chạm mức này khoảng Lv.1117).
   Tốc độ chạy dừng tăng ở Lv.300, độ cao nhảy ở Lv.1000.
+
+## 1.19.0 — Giáp theo level, giảm sát thương Lam Triều, boss KJ (chưa chạy thử)
+- Giáp theo level: giảm sát thương nhận vào, kể cả sát thương chuẩn của boss. Lv.300 17% · Lv.1000 40% · Lv.3000 67% ·
+  Lv.10000 87% (tối đa 90%). Config `levelDefenseHalfLevel` (1500 = level giảm được một nửa; 0 để tắt). HUD hiện "DEF".
+- Boss Lam Triều gây 50% sát thương cũ (`tideDamageScale`).
+- Boss KJ: trứng triệu hồi hoặc `/saitama kjboss spawn` / `remove`. Mang chỉ số của Lam Triều trước khi giảm
+  (2.000 rồi 50.000 máu; sát thương 100 rồi 1.000). Dạng 1: M1, Ravage, Swift Sweep, Collateral Ruin, Spiraling Storm.
+  20 Series: Stoic Bomb (có vòng đỏ báo trước), 20-20-20 Dropkick, Five Seasons. Chưa có Flex Works. Dùng skin Steve mặc định.
